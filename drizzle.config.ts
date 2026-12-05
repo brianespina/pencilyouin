@@ -3,6 +3,8 @@ import { defineConfig } from "drizzle-kit";
 
 if (process.env.NODE_ENV !== "production") {
   config({ path: ".env.local" });
+} else {
+  config({ path: ".env.production" });
 }
 
 export default defineConfig({
