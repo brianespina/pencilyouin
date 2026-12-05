@@ -12,9 +12,6 @@ COPY --from=deps /app/node_modules ./node_modules/
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
-#Migrate DB
-RUN npm run db:generate
-RUN npm run db:migrate
 
 #Production image
 FROM node:22-alpine AS runner

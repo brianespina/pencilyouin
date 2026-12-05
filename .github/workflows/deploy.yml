@@ -46,8 +46,22 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  deploy:
+  migrate:
     needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: action/checkout@v5
+      - uses: action/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:migrate
+        env: 
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+  deploy:
+    needs: migrate
     runs-on: ubuntu-latest
     steps:
       - uses: appleboy/ssh-action@v1
