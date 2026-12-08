@@ -1,5 +1,7 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
+import { SignOutButton } from "@/components/sign-out-button";
 
 export default function Home() {
   return (
@@ -39,7 +41,8 @@ export default function Home() {
             </a>{" "}
             center.
           </p>
-          <Button variant={"outline"}>Shadcn Button</Button>
+          <SignOutButton />
+
         </div>
         <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
           <a
