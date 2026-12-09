@@ -1,0 +1,108 @@
+Table users{
+  id text [pk]
+  name text [not null]
+  email text [not null, unique]
+  role text [not null, default: 'staff', note: 'staff | owner']
+  business_id uuid [not null, ref: > businesses.id]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table businesses{
+  id uuid [pk, default: `gen_random_uuid()`]
+  name text [not null]
+  slug text [not null, unique]
+  timezone text [not null]
+  currency text [not null]
+  cancellation_notice_hours integer [not null, default: 24]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table providers{
+  id uuid  [pk, default: `gen_random_uuid()`]
+  name text [not null]
+  title text [not null]
+  bio text
+  user_id text [unique, ref: - users.id]
+  slug text [not null]
+  active bool [not null, default: true]
+  business_id uuid [not null, ref: > businesses.id]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  indexes {
+    (business_id, slug) [unique]
+  }
+}
+
+Table services{
+  id uuid  [pk, default: `gen_random_uuid()`]
+  name text [not null]
+  description text 
+  price_cents integer [not null]
+  duration_minutes integer [not null]
+  business_id uuid [not null, ref: > businesses.id]
+  active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table provider_services {
+  provider_id uuid [not null, ref: > providers.id]
+  service_id uuid [not null, ref: > services.id]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (provider_id, service_id) [pk]
+  }
+}
+Table blackout_dates{
+  id uuid  [pk, default: `gen_random_uuid()`]
+  start_date date [not null]
+  end_date date [not null]
+  provider_id uuid [not null, ref: > providers.id]
+  reason text 
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table weekly_availability{
+  id uuid  [pk, default: `gen_random_uuid()`]
+  provider_id uuid [not null, ref: > providers.id]
+  day_of_week smallint [not null, note: '0 = Sunday ... 6 = Saturday; CHECK 0-6']
+  start_time time [not null]
+  end_time time [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table customers{
+  id uuid [pk, default: `gen_random_uuid()`]
+  name text [not null]
+  email text [not null, unique]
+  phone text 
+  business_id uuid [not null, ref: > businesses.id]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  indexes { 
+    (business_id, email) [unique] 
+  }
+}
+
+Table bookings{
+  id uuid [pk, default: `gen_random_uuid()`]
+  service_id uuid [not null, ref: > services.id]
+  customer_id uuid [not null, ref: > customers.id]
+  provider_id uuid [not null, ref: > providers.id]
+  starts_at timestamptz [not null]
+  ends_at timestamptz [not null]
+  business_id uuid [not null, ref: > businesses.id] 
+  status text [not null, default: 'pending', note: 'pending | confirmed | checked_in | checked_out | no_show | canceled']
+  price_cents integer [not null, note: 'price at the time of booking']
+  manage_token_hash text [not null, unique]
+  canceled_at timestamptz
+  customer_notes text
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
