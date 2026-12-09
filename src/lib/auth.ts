@@ -15,7 +15,7 @@ export const auth = betterAuth({
         type: "string",
         input: false,
       },
-      businesId: {
+      businessId: {
         type: "string",
         input: false,
       },
