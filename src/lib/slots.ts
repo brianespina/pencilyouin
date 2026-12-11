@@ -8,6 +8,16 @@ export function generateSlots(input: {
   stepMinutes: number;
   now: Date;
 }): Date[] {
+  const { date } = input;
+
+  //blackouts all
+  const isBlackedOut = input.blackouts.some(
+    (b) => b.startDate <= date && date <= b.endDate,
+  );
+  if (isBlackedOut) return [];
+
+  //bookings that day
+
   return [new Date()];
 }
 
@@ -32,8 +42,6 @@ export function slotsInRange(
 
   return slots;
 }
-
-console.log(slotsInRange("09:00", "12:00", 15, 45));
 
 export function toMinutes(time: string): number {
   const [hour, minutes] = time.split(":").map(Number);
