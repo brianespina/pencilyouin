@@ -1,3 +1,5 @@
+import { DateTime } from "luxon";
+
 export function generateSlots(input: {
   date: string;
   timezone: string;
@@ -8,7 +10,8 @@ export function generateSlots(input: {
   stepMinutes: number;
   now: Date;
 }): Date[] {
-  const { date } = input;
+  const { date, availability, stepMinutes, duration, bookings, timezone, now } =
+    input;
 
   //blackouts all
   const isBlackedOut = input.blackouts.some(
@@ -16,12 +19,65 @@ export function generateSlots(input: {
   );
   if (isBlackedOut) return [];
 
-  //bookings that day
+  const slotsInAvail = availability
+    .flatMap((a) =>
+      slotsInAvailRange(a.startTime, a.endTime, stepMinutes, duration),
+    )
+    .sort((a, b) => a - b);
 
-  return [new Date()];
+  const slotsInMinutes = removeBookedSlots(
+    slotsInAvail,
+    bookings.map((b) => {
+      return {
+        start: jsDateToMinutes(b.startsAt, timezone),
+        end: jsDateToMinutes(b.endsAt, timezone),
+      };
+    }),
+    duration,
+  );
+
+  const slotsInstants = slotsInMinutes
+    .map((m) => toInstant(date, m, timezone))
+    .filter((s) => s > now);
+
+  return slotsInstants;
 }
 
-export function slotsInRange(
+export function toInstant(date: string, minute: number, zone: string): Date {
+  const [year, month, day] = date.split("-").map(Number);
+
+  return DateTime.fromObject(
+    {
+      year,
+      month,
+      day,
+      hour: Math.floor(minute / 60),
+      minute: minute % 60,
+    },
+    { zone },
+  ).toJSDate();
+}
+
+//assumes same-day times
+export function jsDateToMinutes(date: Date, zone: string): number {
+  const local = DateTime.fromJSDate(date, { zone });
+  return local.hour * 60 + local.minute;
+}
+
+export function removeBookedSlots(
+  slots: number[],
+  bookings: { start: number; end: number }[],
+  durationMinutes: number,
+): number[] {
+  const filteredSlots = slots.filter((s) => {
+    const slotEnd = s + durationMinutes;
+    return bookings.every((b) => b.start >= slotEnd || s >= b.end);
+  });
+
+  return filteredSlots;
+}
+
+export function slotsInAvailRange(
   startTime: string,
   endTime: string,
   stepMinutes: number,
