@@ -168,6 +168,52 @@ describe("generateSlots", () => {
       expect(slots).toHaveLength(14);
       expect(slots[0].toISOString()).toBe("2026-12-14T14:00:00.000Z");
     });
+
+    it("blocks slots covered by a booking that started the day before", () => {
+      // 23:00 Dec 13 to 9:30 Dec 14, New York.
+      // As minutes since midnight this was { start: 1380, end: 570 }: inverted,
+      // so the 9:00 slot used to slip through.
+      const slots = generateSlots({
+        ...seededMonday,
+        bookings: [
+          {
+            startsAt: new Date("2026-12-14T04:00:00Z"),
+            endsAt: new Date("2026-12-14T14:30:00Z"),
+          },
+        ],
+      });
+
+      // 9:00 is gone; 9:30 is the first slot, then the rest of the day.
+      expect(slots[0].toISOString()).toBe("2026-12-14T14:30:00.000Z");
+      expect(slots).toHaveLength(13);
+    });
+
+    it("blocks slots covered by a booking that runs past midnight", () => {
+      // 16:00 Dec 14 to 01:00 Dec 15, New York.
+      // As minutes this was { start: 960, end: 60 }: inverted again.
+      const slots = generateSlots({
+        ...seededMonday,
+        bookings: [
+          ...seededMonday.bookings,
+          {
+            startsAt: new Date("2026-12-14T21:00:00Z"),
+            endsAt: new Date("2026-12-15T06:00:00Z"),
+          },
+        ],
+      });
+
+      // The seeded Monday minus 16:00 and 16:30.
+      expect(iso(slots)).toEqual([
+        "2026-12-14T16:00:00.000Z",
+        "2026-12-14T16:30:00.000Z",
+        "2026-12-14T18:00:00.000Z",
+        "2026-12-14T18:30:00.000Z",
+        "2026-12-14T19:00:00.000Z",
+        "2026-12-14T19:30:00.000Z",
+        "2026-12-14T20:00:00.000Z",
+        "2026-12-14T20:30:00.000Z",
+      ]);
+    });
   });
 
   describe("blackouts", () => {
@@ -249,11 +295,5 @@ describe("generateSlots", () => {
         "2027-03-15T13:30:00.000Z",
       ]);
     });
-
-    // Known gap: on the change day itself, 2:00 to 3:00am doesn't exist.
-    // Luxon shifts those times forward an hour, which could produce duplicate
-    // slots if a provider were ever available overnight. Clinics aren't, so
-    // this is recorded rather than handled for now.
-    it.todo("handles availability that crosses the spring-forward gap");
   });
 });

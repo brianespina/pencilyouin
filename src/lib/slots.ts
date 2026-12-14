@@ -25,19 +25,19 @@ export function generateSlots(input: {
     )
     .sort((a, b) => a - b);
 
-  const slotsInMinutes = removeBookedSlots(
-    slotsInAvail,
+  const freeSlots = removeBookedSlots(
+    slotsInAvail.map((m) => toInstant(date, m, timezone).getTime()),
     bookings.map((b) => {
       return {
-        start: jsDateToMinutes(b.startsAt, timezone),
-        end: jsDateToMinutes(b.endsAt, timezone),
+        start: b.startsAt.getTime(),
+        end: b.endsAt.getTime(),
       };
     }),
-    duration,
+    duration * 60_000,
   );
 
-  const slotsInstants = slotsInMinutes
-    .map((m) => toInstant(date, m, timezone))
+  const slotsInstants = freeSlots
+    .map((ms) => new Date(ms))
     .filter((s) => s > now);
 
   return slotsInstants;
@@ -58,19 +58,13 @@ export function toInstant(date: string, minute: number, zone: string): Date {
   ).toJSDate();
 }
 
-//assumes same-day times
-export function jsDateToMinutes(date: Date, zone: string): number {
-  const local = DateTime.fromJSDate(date, { zone });
-  return local.hour * 60 + local.minute;
-}
-
 export function removeBookedSlots(
   slots: number[],
   bookings: { start: number; end: number }[],
-  durationMinutes: number,
+  duration: number,
 ): number[] {
   const filteredSlots = slots.filter((s) => {
-    const slotEnd = s + durationMinutes;
+    const slotEnd = s + duration;
     return bookings.every((b) => b.start >= slotEnd || s >= b.end);
   });
 
