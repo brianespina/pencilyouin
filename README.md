@@ -15,11 +15,8 @@ Online booking software for appointment-based businesses where a person provides
 
 ## The interesting problems
 ### Preventing double-booking
-
 ### Generating available slots
 ### Timezones
-Each one: the problem, the naive approach and why it fails,
-what you did instead, and how you proved it works.
 
 ## Architecture
 A diagram: browser → Caddy → Next.js → Neon, plus the CI/CD pipeline.
@@ -40,4 +37,4 @@ The few commands to get it running.
 A short summary, linking to deploy/README.md for details.
 
 ## Trade-offs and what I'd do next
-Known limitations, and what you'd change at scale.
+Known limitations, and what youd change at scale.
