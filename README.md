@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pencil You In
+Online booking software for appointment-based businesses where a person provides a service: clinics, salons, tattoo studios, and therapists.
 
-## Getting Started
+**Live demo:** https://demo.pencilyouin.app
 
-First, run the development server:
+<!-- TODO: GIF of the booking flow (pick provider → pick slot → confirm) -->
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Highlights
+- **Race-condition safe** - in the instance that two people book the same provider and their bookings overlap, it is blocked on the database level with Postgress constraints, not on the application level.
+- **Timezone-aware scheduling** - each business has its own timezone. Weekly hours are stored as wall-clock times, and bookings as exact instants. When slots are calculated, the weekly hours are converted to instants using the business timezone, so 9:00 always means 9:00 at the clinic, even across daylight saving time changes.
+- **Tested slot generation** - slots are generated from weekly hours, using the service duration and the step between slots. Each candidate is checked against the provider's blackout dates and existing bookings, and slots that have already passed are hidden. Slot generation is a pure function, so it's easy to test: 23 tests cover it, including daylight saving changes and bookings that cross midnight.
+- **Automated deployment pipeline** - every push to main triggers a GitHub Actions workflow that checks the code, runs the tests, builds the Docker image, migrates the database, then deploys it in a VPS. If any step fails, nothing goes live.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## The interesting problems
+### Preventing double-booking
 
-## Learn More
+### Generating available slots
+### Timezones
+Each one: the problem, the naive approach and why it fails,
+what you did instead, and how you proved it works.
 
-To learn more about Next.js, take a look at the following resources:
+## Architecture
+A diagram: browser → Caddy → Next.js → Neon, plus the CI/CD pipeline.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Data model
+The schema diagram, plus a few key decisions.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tech stack
+A short table: each choice, and one line on why.
 
-## Deploy on Vercel
+## Testing
+What's tested and how to run it.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Running locally
+The few commands to get it running.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment
+A short summary, linking to deploy/README.md for details.
+
+## Trade-offs and what I'd do next
+Known limitations, and what you'd change at scale.
