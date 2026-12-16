@@ -7,7 +7,7 @@ Online booking software for appointment-based businesses where a person provides
 
 
 ## Highlights
-- **Race-condition safe** - in the instance that two people book the same provider and their bookings overlap, it is blocked on the database level with Postgress constraints, not on the application level.
+- **Race-condition safe** - in the instance that two people book the same provider and their bookings overlap, it is blocked on the database level with Postgres constraints, not on the application level.
 - **Timezone-aware scheduling** - each business has its own timezone. Weekly hours are stored as wall-clock times, and bookings as exact instants. When slots are calculated, the weekly hours are converted to instants using the business timezone, so 9:00 always means 9:00 at the clinic, even across daylight saving time changes.
 - **Tested slot generation** - slots are generated from weekly hours, using the service duration and the step between slots. Each candidate is checked against the provider's blackout dates and existing bookings, and slots that have already passed are hidden. Slot generation is a pure function, so it's easy to test: 23 tests cover it, including daylight saving changes and bookings that cross midnight.
 - **Automated deployment pipeline** - every push to main triggers a GitHub Actions workflow that checks the code, runs the tests, builds the Docker image, migrates the database, then deploys it in a VPS. If any step fails, nothing goes live.
@@ -16,13 +16,13 @@ Online booking software for appointment-based businesses where a person provides
 ## The interesting problems
 ### Preventing double-booking
 **The problem**\
-If two customers try to book the same provider at the same time, nothing prevents the provider to get bouble booked. 
+If two customers try to book the same provider at the same time, nothing prevents the provider from getting double-booked. 
 
 **Why the obvious approach fails**\
-The straight forward way is to first run `SELECT` to see if the booking is free, and then `INSERT` if it is. That is two separate trips to the database, and there is a huge gap between them. If two customers try to book nearly at the same moment, it's possible for both checks to see the slots as free before either `INSERT` happens, and we get both bookings saved. 
+The straightforward way is to first run `SELECT` to see if the booking is free, and then `INSERT` if it is. That is two separate trips to the database, and there is a gap between them. If two customers try to book nearly at the same moment, it's possible for both checks to see the slots as free before either `INSERT` happens, and we get both bookings saved. 
 
 **What I did instead** \
-The database enforces the rule, with a Postgress exclusion constraint:
+The database enforces the rule, with a Postgres exclusion constraint:
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS btree_gist;
