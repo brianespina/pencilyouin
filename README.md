@@ -15,13 +15,13 @@ Online booking software for appointment-based businesses where a person provides
 
 ## The interesting problems
 ### Preventing double-booking
-**The problem**
+**The problem**\
 If two customers try to book the same provider at the same time, nothing prevents the provider to get bouble booked. 
 
-**Why the obvious approach fails**
+**Why the obvious approach fails**\
 The straight forward way is to first run `SELECT` to see if the booking is free, and then `INSERT` if it is. That is two separate trips to the database, and there is a huge gap between them. If two customers try to book nearly at the same moment, it's possible for both checks to see the slots as free before either `INSERT` happens, and we get both bookings saved. 
 
-**What I did instead** 
+**What I did instead** \
 The database enforces the rule, with a Postgress exclusion constraint:
 
 ```sql
@@ -45,7 +45,7 @@ If one exists, the insert is rejected. And if a matching booking is still in the
 
 The '[)' means a booking's end time isn't included, so back-to-back appointments (one ending at 10:00, the next starting at 10:00) are allowed.
 
-**How I know it works**
+**How I know it works**\
 ![Two sessions booking the same slot](docs/images/race-condition.png)
 
 Two sessions insert the same slot at the same time. Session B's insert waits
