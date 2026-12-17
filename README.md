@@ -65,6 +65,26 @@ I calculate the slots on demand, each time someone views a provider's calendar, 
 Then slot generation calculation is separate from the database. it takes plain data in and returns slots, which is why its easy to test. 
 
 ### Timezones
+**The problem**\
+A booking saved as just a date and a clock time is ambiguous. "9:00 on December 14" is a different moment in New York than in Manila, and around daylight saving changes, some clock times happen twice or not at all. A customer booking from another timezone could easily show up at the wrong time.
+
+**Why the obvious approach fails**\
+The common advice is to store everything in UTC. That works for bookings, but not for weekly hours.
+- Say Dr. Santos works from 9:00 every Monday in New York. 
+- In December, that's 14:00 UTC, so we store 14:00 UTC. 
+- In March, New York switches to daylight saving time, and 14:00 UTC becomes 10:00 in New York. 
+- Her schedule has moved by an hour, and nobody changed anything.
+
+**What I did instead**\
+I store each kind of time the way it behaves:
+
+- **Bookings** happen once, so they're stored as exact instants (`timestamptz`).
+- **Weekly hours** repeat, so they're stored as clock times ("09:00"), together with the business timezone.
+
+The weekly hours are only turned into exact instants when slots are generated for a specific date. That way, 9:00 always means 9:00 at the clinic, in winter and in summer. Times are only converted back to local clock times when they're shown to someone.
+
+**How I know it works**\
+The tests check the same 9:00 rule on both sides of a daylight saving change. On March 8, 2027 it becomes 14:00 UTC, and on March 15, after the change, it becomes 13:00 UTC.
 
 ## Architecture
 A diagram: browser → Caddy → Next.js → Neon, plus the CI/CD pipeline.
