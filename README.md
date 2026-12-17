@@ -64,6 +64,9 @@ I calculate the slots on demand, each time someone views a provider's calendar, 
 
 Then slot generation calculation is separate from the database. it takes plain data in and returns slots, which is why its easy to test. 
 
+**How the times fit together** \
+First, the date is checked against blackouts. Both are clinic dates, so they can be compared directly. Then the possible slots are worked out from the weekly hours, which are clock times at the clinic, stored as minutes from midnight. Bookings are exact instants, so minutes can't be compared with them directly. The slots are converted to instants first, and compared as epoch milliseconds. Finally, slots that have already started are removed.
+
 ### Timezones
 **The problem**\
 A booking saved as just a date and a clock time is ambiguous. "9:00 on December 14" is a different moment in New York than in Manila, and around daylight saving changes, some clock times happen twice or not at all. A customer booking from another timezone could easily show up at the wrong time.

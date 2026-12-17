@@ -17,6 +17,7 @@ export function generateSlots(input: {
   const isBlackedOut = input.blackouts.some(
     (b) => b.startDate <= date && date <= b.endDate,
   );
+
   if (isBlackedOut) return [];
 
   const slotsInAvail = availability
