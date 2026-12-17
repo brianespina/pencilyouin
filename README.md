@@ -52,6 +52,18 @@ Two sessions insert the same slot at the same time. Session B's insert waits
 while A's transaction is open, and is rejected the moment A commits.
 
 ### Generating available slots
+
+**The problem**\
+Providers have different working hours, services have different durations, and bookings are added and canceled all the time. So a provider doesn't have a fixed list of slots, which times are open depends on the service being booked and what's already booked.
+
+**Why the obvious approach fails**\
+Pre-generating slots as rows in the database doesn't work. A 60-minute service needs different start times than a 30-minute one, and every schedule change would mean regenerating them.
+
+**What I did instead**\ 
+I calculate the slots on demand, each time someone views a provider's calendar, from their working hours, the service's duration, and the bookings at that moment. I then filter out slots that overlap existing bookings, days covered by a blackout, and times already in the past. 
+
+Then slot generation calculation is separate from the database. it takes plain data in and returns slots, which is why its easy to test. 
+
 ### Timezones
 
 ## Architecture
