@@ -1,4 +1,4 @@
-import { DateTime } from "luxon";
+import { toInstant, toMinutes } from "./time";
 
 export function generateSlots(input: {
   date: string;
@@ -44,21 +44,6 @@ export function generateSlots(input: {
   return slotsInstants;
 }
 
-export function toInstant(date: string, minute: number, zone: string): Date {
-  const [year, month, day] = date.split("-").map(Number);
-
-  return DateTime.fromObject(
-    {
-      year,
-      month,
-      day,
-      hour: Math.floor(minute / 60),
-      minute: minute % 60,
-    },
-    { zone },
-  ).toJSDate();
-}
-
 export function removeBookedSlots(
   slots: number[],
   bookings: { start: number; end: number }[],
@@ -92,9 +77,4 @@ export function slotsInAvailRange(
   }
 
   return slots;
-}
-
-export function toMinutes(time: string): number {
-  const [hour, minutes] = time.split(":").map(Number);
-  return hour * 60 + minutes;
 }

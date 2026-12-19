@@ -1,10 +1,6 @@
 import { expect, describe, it } from "vitest";
-import {
-  slotsInAvailRange,
-  removeBookedSlots,
-  toInstant,
-  generateSlots,
-} from "./slots";
+import { slotsInAvailRange, removeBookedSlots, generateSlots } from "./slots";
+import { toInstant } from "./time";
 
 describe("slotsInAvailRange", () => {
   it("fills a range with 30-minute service slots with a 30-minute step", () => {
