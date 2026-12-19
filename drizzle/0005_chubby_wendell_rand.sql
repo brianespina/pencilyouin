@@ -1,0 +1,2 @@
+ALTER TABLE "weekly_availability" DROP CONSTRAINT "weekly_availability_day_of_week_range";--> statement-breakpoint
+ALTER TABLE "weekly_availability" ADD CONSTRAINT "weekly_availability_day_of_week_range" CHECK ("weekly_availability"."day_of_week" between 1 and 7);

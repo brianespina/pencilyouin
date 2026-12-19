@@ -137,7 +137,7 @@ export const weeklyAvailability = pgTable(
     ),
     check(
       "weekly_availability_day_of_week_range",
-      sql`${t.dayOfWeek} between 0 and 6`,
+      sql`${t.dayOfWeek} between 1 and 7`,
     ),
   ],
 );
