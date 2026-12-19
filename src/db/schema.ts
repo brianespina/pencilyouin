@@ -27,17 +27,27 @@ const timestamps = {
     .$onUpdate(() => new Date()),
 };
 
-export const businesses = pgTable("businesses", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  name: text("name").notNull(),
-  slug: text("slug").notNull().unique(),
-  timezone: text("timezone").notNull(),
-  currency: text("currency").notNull(),
-  cancelationNoticeHours: integer("cancelation_notice_hours")
-    .default(24)
-    .notNull(),
-  ...timestamps,
-});
+export const businesses = pgTable(
+  "businesses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    slug: text("slug").notNull().unique(),
+    timezone: text("timezone").notNull(),
+    currency: text("currency").notNull(),
+    cancelationNoticeHours: integer("cancelation_notice_hours")
+      .default(24)
+      .notNull(),
+    ...timestamps,
+    slotStepsInMinutes: integer("slot_steps_in_minutes").notNull().default(30),
+  },
+  (t) => [
+    check(
+      "business_slot_step_valid",
+      sql`${t.slotStepsInMinutes} in (10, 15, 20,  25, 30, 35, 40, 45, 50, 55, 60)`,
+    ),
+  ],
+);
 
 export const providers = pgTable(
   "providers",

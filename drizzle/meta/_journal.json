@@ -29,6 +29,13 @@
       "when": 1796887501008,
       "tag": "0003_bookings_no_overlap",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797651021848,
+      "tag": "0004_warm_vector",
+      "breakpoints": true
     }
   ]
 }

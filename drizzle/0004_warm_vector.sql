@@ -1,0 +1,2 @@
+ALTER TABLE "businesses" ADD COLUMN "slot_steps_in_minutes" integer DEFAULT 30 NOT NULL;--> statement-breakpoint
+ALTER TABLE "businesses" ADD CONSTRAINT "business_slot_step_valid" CHECK ("businesses"."slot_steps_in_minutes" in (10, 15, 20,  25, 30, 35, 40, 45, 50, 55, 60));
