@@ -89,6 +89,7 @@ The weekly hours are only turned into exact instants when slots are generated fo
 **How I know it works**\
 The tests check the same 9:00 rule on both sides of a daylight saving change. On March 8, 2027 it becomes 14:00 UTC, and on March 15, after the change, it becomes 13:00 UTC.
 
+<!--
 ## Architecture
 A diagram: browser → Caddy → Next.js → Neon, plus the CI/CD pipeline.
 
@@ -109,3 +110,4 @@ A short summary, linking to deploy/README.md for details.
 
 ## Trade-offs and what I'd do next
 Known limitations, and what youd change at scale.
+-->
