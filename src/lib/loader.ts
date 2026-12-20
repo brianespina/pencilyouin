@@ -1,14 +1,5 @@
-/*
- * data we need here
-  date: string; -> Date the bookings is done.
-  timezone: string; -> business timezone -> should be just a simple db query
-  availability: { startTime: string; endTime: string }[]; - provider availability 
-  blackouts: { startDate: string; endDate: string }[]; - provider blackouts
-  bookings: { startsAt: Date; endsAt: Date }[]; - provider bookings
-  duration: number; - service duration
-  stepMinutes: number; -> should be in the business
-  now: Date; -> date now 
-*/
+import "server only";
+
 import { db } from "@/db";
 import {
   blackoutDates,
@@ -24,6 +15,7 @@ import { z } from "zod";
 import { dayOfWeek } from "./time";
 import { DateTime } from "luxon";
 import { toInstant } from "./time";
+import { generateSlots } from "./slots";
 
 const dateSchema = z.iso.date();
 
@@ -35,11 +27,13 @@ export async function getAvailableSlots(
   const dateIsValid = dateSchema.safeParse(date).success;
   if (!dateIsValid) return [];
 
-  const [provider] = await db
+  const [details] = await db
     .select({
       duration: services.durationMinutes,
       timezone: businesses.timezone,
       stepInMinutes: businesses.slotStepsInMinutes,
+      providerActive: providers.active,
+      serviceActive: services.active,
     })
     .from(providers)
     .innerJoin(businesses, eq(providers.businessId, businesses.id))
@@ -47,10 +41,12 @@ export async function getAvailableSlots(
     .innerJoin(services, eq(providerServices.serviceId, services.id))
     .where(and(eq(providers.id, providerId), eq(services.id, servicesId)));
 
+  if (!details || !details.providerActive || !details.serviceActive) return [];
+
   const nextDay = DateTime.fromISO(date).plus({ days: 1 }).toISODate()!;
 
-  const dayStart = toInstant(date, 0, provider.timezone);
-  const dayEnd = toInstant(nextDay, 0, provider.timezone);
+  const dayStart = toInstant(date, 0, details.timezone);
+  const dayEnd = toInstant(nextDay, 0, details.timezone);
 
   const [blackouts, availability, booking] = await Promise.all([
     db
@@ -80,7 +76,10 @@ export async function getAvailableSlots(
       ),
 
     db
-      .select()
+      .select({
+        startsAt: bookings.startsAt,
+        endsAt: bookings.endsAt,
+      })
       .from(bookings)
       .where(
         and(
@@ -92,5 +91,14 @@ export async function getAvailableSlots(
       ),
   ]);
 
-  return [];
+  return generateSlots({
+    date,
+    timezone: details.timezone,
+    availability,
+    blackouts,
+    bookings: booking,
+    duration: details.duration,
+    stepMinutes: details.stepInMinutes,
+    now: new Date(),
+  });
 }
