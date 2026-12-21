@@ -1,4 +1,4 @@
-import { getService } from "@/lib/loader";
+import { getServiceWithProviders } from "@/lib/loaders/services";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -12,13 +12,15 @@ export default function Service({ params }: { params: Promise<{ service: string 
 
 async function ServiceDetails({ params }: { params: Promise<{ service: string }> }) {
   const { service: slug } = await params;
-  const service = await getService("demo", slug)
-  if (!service) notFound()
+  const data = await getServiceWithProviders("demo", slug)
+  if (!data) notFound()
 
   return (
     <>
-      <h1>{service.name}</h1>
-      <p>{service.description}</p>
+      <h1>{data.service.name}</h1>
+      <p>{data.service.description}</p>
+      <hr />
+      {data.providers.map(p => <><p>{p.name}</p></>)}
     </>
   )
 }
