@@ -12,12 +12,10 @@ import {
 } from "@/db/schema";
 import { and, gte, eq, lt, gt, ne, getTableColumns } from "drizzle-orm";
 import { z } from "zod";
-import { dayOfWeek } from "./time";
+import { dayOfWeek } from "../time";
 import { DateTime } from "luxon";
-import { toInstant } from "./time";
-import { generateSlots } from "./slots";
-import { cacheLife, cacheTag } from "next/cache";
-import { connection } from "next/server";
+import { toInstant } from "../time";
+import { generateSlots } from "../slots";
 
 const dateSchema = z.iso.date();
 
@@ -103,40 +101,4 @@ export async function getAvailableSlots(
     stepMinutes: details.stepInMinutes,
     now: new Date(),
   });
-}
-
-export async function getServices(businessSlug: string) {
-  "use cache";
-  cacheTag("services");
-  cacheLife("hours");
-
-  return await db
-    .select({
-      id: services.id,
-      name: services.name,
-      slug: services.slug,
-    })
-    .from(services)
-    .innerJoin(businesses, eq(services.businessId, businesses.id))
-    .where(and(eq(businesses.slug, businessSlug), eq(services.active, true)));
-}
-
-export async function getService(businessSlug: string, serviceSlug: string) {
-  "use cache";
-  cacheTag("services");
-  cacheLife("hours");
-
-  const [service] = await db
-    .select(getTableColumns(services))
-    .from(services)
-    .innerJoin(businesses, eq(services.businessId, businesses.id))
-    .where(
-      and(
-        eq(businesses.slug, businessSlug),
-        eq(services.active, true),
-        eq(services.slug, serviceSlug),
-      ),
-    );
-
-  return service;
 }
