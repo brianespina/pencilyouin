@@ -16,7 +16,6 @@ import {
 export * from "./auth-schema";
 import { user } from "./auth-schema";
 import { sql } from "drizzle-orm";
-import { unique } from "drizzle-orm/gel-core";
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true })
