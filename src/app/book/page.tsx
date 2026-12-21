@@ -1,4 +1,4 @@
-import { getServices } from "@/lib/loader";
+import { getServices } from "@/lib/loaders/services";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
