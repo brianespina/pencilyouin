@@ -10,7 +10,7 @@ import {
   services,
   weeklyAvailability,
 } from "@/db/schema";
-import { and, gte, eq, lt, gt, ne } from "drizzle-orm";
+import { and, gte, eq, lt, gt, ne, getTableColumns } from "drizzle-orm";
 import { z } from "zod";
 import { dayOfWeek } from "./time";
 import { DateTime } from "luxon";
@@ -108,8 +108,25 @@ export async function getServices(businessSlug: string) {
     .select({
       id: services.id,
       name: services.name,
+      slug: services.slug,
     })
     .from(services)
     .innerJoin(businesses, eq(services.businessId, businesses.id))
     .where(and(eq(businesses.slug, businessSlug), eq(services.active, true)));
+}
+
+export async function getService(businessSlug: string, serviceSlug: string) {
+  const [service] = await db
+    .select(getTableColumns(services))
+    .from(services)
+    .innerJoin(businesses, eq(services.businessId, businesses.id))
+    .where(
+      and(
+        eq(businesses.slug, businessSlug),
+        eq(services.active, true),
+        eq(services.slug, serviceSlug),
+      ),
+    );
+
+  return service;
 }
