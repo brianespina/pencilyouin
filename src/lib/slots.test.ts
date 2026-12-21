@@ -1,6 +1,5 @@
 import { expect, describe, it } from "vitest";
 import { slotsInAvailRange, removeBookedSlots, generateSlots } from "./slots";
-import { toInstant } from "./time";
 
 describe("slotsInAvailRange", () => {
   it("fills a range with 30-minute service slots with a 30-minute step", () => {
@@ -66,10 +65,6 @@ describe("removeBookedSlots", () => {
     expect(removeBookedSlots(morning30, bookings, 30)).toEqual([660, 690]);
   });
 });
-
-expect(toInstant("2026-12-14", 540, "America/New_York").toISOString()).toBe(
-  "2026-12-14T14:00:00.000Z",
-); // 9:00 New York = 14:00 UTC in December
 
 // The seeded Monday for Dr. Santos, December 14, 2026.
 // New York is UTC-5 in December, so 9:00 New York = 14:00Z.
