@@ -1,4 +1,4 @@
-import { getAvailableSlots } from "@/lib/loader";
+import { getAvailableSlots } from "@/lib/loaders/slots";
 import { DateTime } from "luxon";
 import { Suspense } from "react";
 
