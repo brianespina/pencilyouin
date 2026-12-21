@@ -16,6 +16,7 @@ import {
 export * from "./auth-schema";
 import { user } from "./auth-schema";
 import { sql } from "drizzle-orm";
+import { unique } from "drizzle-orm/gel-core";
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true })
@@ -71,18 +72,28 @@ export const providers = pgTable(
   ],
 );
 
-export const services = pgTable("services", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  name: text("name").notNull(),
-  description: text("description"),
-  priceCents: integer("price_cents").notNull(),
-  durationMinutes: integer("duration_minutes").notNull(),
-  businessId: uuid("business_id")
-    .notNull()
-    .references(() => businesses.id),
-  active: boolean("active").notNull().default(true),
-  ...timestamps,
-});
+export const services = pgTable(
+  "services",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    slug: text("slug").notNull(),
+    description: text("description"),
+    priceCents: integer("price_cents").notNull(),
+    durationMinutes: integer("duration_minutes").notNull(),
+    businessId: uuid("business_id")
+      .notNull()
+      .references(() => businesses.id),
+    active: boolean("active").notNull().default(true),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("services_business_slug_unique").on(t.businessId, t.slug),
+    check("services_slug_format", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
+    check("duration_minutes_greaterthan_zero", sql`${t.durationMinutes} > 0`),
+    check("price_cent_no_negative", sql`${t.priceCents} >= 0`),
+  ],
+);
 
 export const providerServices = pgTable(
   "provider_services",
