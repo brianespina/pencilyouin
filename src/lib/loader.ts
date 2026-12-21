@@ -102,3 +102,14 @@ export async function getAvailableSlots(
     now: new Date(),
   });
 }
+
+export async function getServices(businessSlug: string) {
+  return await db
+    .select({
+      id: services.id,
+      name: services.name,
+    })
+    .from(services)
+    .innerJoin(businesses, eq(services.businessId, businesses.id))
+    .where(and(eq(businesses.slug, businessSlug), eq(services.active, true)));
+}
