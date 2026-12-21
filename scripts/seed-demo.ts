@@ -136,6 +136,7 @@ async function main() {
             description: "Check-up and treatment plan.",
             priceCents: 6000,
             durationMinutes: 30,
+            slug: "consultation",
           },
           {
             businessId: business.id,
@@ -143,6 +144,7 @@ async function main() {
             description: "Scaling and polishing.",
             priceCents: 12000,
             durationMinutes: 45,
+            slug: "cleaning",
           },
           {
             businessId: business.id,
@@ -150,6 +152,7 @@ async function main() {
             description: "Composite filling for one tooth.",
             priceCents: 18000,
             durationMinutes: 60,
+            slug: "filling",
           },
           {
             businessId: business.id,
@@ -157,6 +160,7 @@ async function main() {
             description: "In-office whitening session.",
             priceCents: 25000,
             durationMinutes: 60,
+            slug: "whitening",
           },
         ])
         .returning({
