@@ -16,6 +16,8 @@ import { dayOfWeek } from "./time";
 import { DateTime } from "luxon";
 import { toInstant } from "./time";
 import { generateSlots } from "./slots";
+import { cacheLife, cacheTag } from "next/cache";
+import { connection } from "next/server";
 
 const dateSchema = z.iso.date();
 
@@ -104,6 +106,10 @@ export async function getAvailableSlots(
 }
 
 export async function getServices(businessSlug: string) {
+  "use cache";
+  cacheTag("services");
+  cacheLife("hours");
+
   return await db
     .select({
       id: services.id,
@@ -116,6 +122,10 @@ export async function getServices(businessSlug: string) {
 }
 
 export async function getService(businessSlug: string, serviceSlug: string) {
+  "use cache";
+  cacheTag("services");
+  cacheLife("hours");
+
   const [service] = await db
     .select(getTableColumns(services))
     .from(services)

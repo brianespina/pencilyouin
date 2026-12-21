@@ -1,5 +1,6 @@
 import { getServices } from "@/lib/loader";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 export default function Book() {
@@ -14,6 +15,8 @@ export default function Book() {
 }
 
 async function Services() {
+  await connection()
+
   const services = await getServices("demo");
   if (services.length === 0) { return <>No Services</> }
 
