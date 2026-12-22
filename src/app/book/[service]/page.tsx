@@ -2,9 +2,10 @@ import { getServiceWithProviders } from "@/lib/loaders/services";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BookingCalendar } from "../BookingCalendar";
+import { BookingCalendar } from "./BookingCalendar";
 import { getBusiness } from "@/lib/loaders/business";
 import { getBlackouts } from "@/lib/loaders/providers";
+import { AvailableSlots } from "./AvailableSlots";
 
 export default function Service({ params, searchParams }: PageProps<"/book/[service]">) {
   return (
@@ -30,7 +31,6 @@ async function ServiceDetails({ params, searchParams }: PageProps<"/book/[servic
   const blackouts = selectedProvider ? await getBlackouts(selectedProvider?.id) : []
   const selectedDate = typeof date === "string" ? date : undefined;
 
-
   return (
     <>
       <h1>{data.service.name}</h1>
@@ -40,10 +40,11 @@ async function ServiceDetails({ params, searchParams }: PageProps<"/book/[servic
         {data.providers.map(p => <li key={p.id}><Link href={`?provider=${p.slug}`}>{p.name}</Link></li>)}
       </ul>
       {selectedProvider && <BookingCalendar selectedDate={selectedDate} timezone={business.timezone} blackouts={blackouts} />}
-      {selectedDate && "slots here"}
+      {selectedDate && selectedProvider && <AvailableSlots timezone={business.timezone} providerId={selectedProvider.id} serviceId={data.service.id} date={selectedDate} />}
     </>
   )
 }
+
 
 
 
