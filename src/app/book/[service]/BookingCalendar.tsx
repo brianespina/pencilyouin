@@ -6,17 +6,18 @@ import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 
 
-export function BookingCalendar({ selectedDate, timezone, blackouts }: {
+export function BookingCalendar({ selectedDate, timezone, blackouts, daysOff }: {
   selectedDate?: string;
   timezone: string;
   blackouts: { startDate: string, endDate: string }[]
+  daysOff: number[]
 }) {
   const today = DateTime.now().setZone(timezone).startOf("day").toJSDate();
   const toDate = (iso: string) => DateTime.fromISO(iso, { zone: timezone }).toJSDate();
 
   const disabledDays = [
     { before: today },
-    { dayOfWeek: [0, 6] },
+    { dayOfWeek: daysOff },
     ...blackouts.map((b) => ({ from: toDate(b.startDate), to: toDate(b.endDate) })),   // blackout ranges
   ];
 
