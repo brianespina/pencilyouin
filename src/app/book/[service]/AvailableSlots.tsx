@@ -1,19 +1,23 @@
-import { getAvailableSlots } from "@/lib/loaders/slots"
-import { DateTime } from "luxon"
+"use client"
+import { toClockTime, toEpoch } from "@/lib/time"
+import { useRouter, useSearchParams } from "next/navigation"
 
-export async function AvailableSlots({ providerId, serviceId, date, timezone }: { providerId: string, serviceId: string, date: string, timezone: string }) {
-  const slots = await getAvailableSlots(providerId, serviceId, date)
-  return (
-    <>
-      <SlotButtons slots={slots} timezone={timezone} />
-    </>
-  )
-}
+export function AvailableSlots({ slots, timezone }: { slots: Date[], timezone: string }) {
+  const searchParams = useSearchParams()
+  const router = useRouter()
 
-function SlotButtons({ slots, timezone }: { slots: Date[], timezone: string }) {
+  const handleClick = (slot: Date) => {
+    const params = new URLSearchParams(searchParams.toString())
+    params.set("slot", slot.toISOString())
+    router.push(`?${params.toString()}`, { scroll: false })
+  }
+  if (slots.length === 0) return <p>No slots on the date</p>
+
   return (
     <ul>
-      {slots.map(s => <li key={DateTime.fromJSDate(s).toMillis()}>{DateTime.fromJSDate(s, { zone: timezone }).toFormat("h:mm a")}</li>)}
+      {slots.map(slot => <li onClick={() => { handleClick(slot) }} key={toEpoch(slot)}>{toClockTime(slot, timezone)}</li>)}
     </ul>
   )
 }
+
+

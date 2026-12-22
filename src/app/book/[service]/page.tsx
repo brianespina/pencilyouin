@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BookingCalendar } from "./BookingCalendar";
 import { getBusiness } from "@/lib/loaders/business";
-import { getBlackouts } from "@/lib/loaders/providers";
+import { getBlackouts, getDaysOff } from "@/lib/loaders/providers";
 import { AvailableSlots } from "./AvailableSlots";
+import { getAvailableSlots } from "@/lib/loaders/slots";
 
 export default function Service({ params, searchParams }: PageProps<"/book/[service]">) {
   return (
@@ -21,7 +22,7 @@ async function ServiceDetails({ params, searchParams }: PageProps<"/book/[servic
   const providerSlug = typeof provider === "string" ? provider : undefined;
 
 
-  const [data, business] = await Promise.all([
+  const [data, { timezone }] = await Promise.all([
     getServiceWithProviders("demo", slug),
     getBusiness("demo")
   ])
@@ -31,6 +32,9 @@ async function ServiceDetails({ params, searchParams }: PageProps<"/book/[servic
   const blackouts = selectedProvider ? await getBlackouts(selectedProvider?.id) : []
   const selectedDate = typeof date === "string" ? date : undefined;
 
+  const slots = selectedProvider && selectedDate ? await getAvailableSlots(selectedProvider.id, data.service.id, selectedDate) : undefined
+  const daysOff = selectedProvider ? await getDaysOff(selectedProvider.id) : []
+
   return (
     <>
       <h1>{data.service.name}</h1>
@@ -39,8 +43,8 @@ async function ServiceDetails({ params, searchParams }: PageProps<"/book/[servic
       <ul>
         {data.providers.map(p => <li key={p.id}><Link href={`?provider=${p.slug}`}>{p.name}</Link></li>)}
       </ul>
-      {selectedProvider && <BookingCalendar selectedDate={selectedDate} timezone={business.timezone} blackouts={blackouts} />}
-      {selectedDate && selectedProvider && <AvailableSlots timezone={business.timezone} providerId={selectedProvider.id} serviceId={data.service.id} date={selectedDate} />}
+      {selectedProvider && <BookingCalendar daysOff={daysOff} selectedDate={selectedDate} timezone={timezone} blackouts={blackouts} />}
+      {slots && <AvailableSlots slots={slots} timezone={timezone} />}
     </>
   )
 }
