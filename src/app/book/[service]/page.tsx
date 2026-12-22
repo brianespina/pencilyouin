@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BookingCalendar } from "../BookingCalendar";
 import { getBusiness } from "@/lib/loaders/business";
+import { getBlackouts } from "@/lib/loaders/providers";
 
 export default function Service({ params, searchParams }: PageProps<"/book/[service]">) {
   return (
@@ -19,12 +20,16 @@ async function ServiceDetails({ params, searchParams }: PageProps<"/book/[servic
   const providerSlug = typeof provider === "string" ? provider : undefined;
 
 
-  const data = await getServiceWithProviders("demo", slug)
+  const [data, business] = await Promise.all([
+    getServiceWithProviders("demo", slug),
+    getBusiness("demo")
+  ])
   if (!data) notFound()
+
   const selectedProvider = data.providers.find(p => p.slug === providerSlug)
+  const blackouts = selectedProvider ? await getBlackouts(selectedProvider?.id) : []
 
   const selectedDate = typeof date === "string" ? date : undefined;
-  const business = await getBusiness("demo")
 
   return (
     <>
@@ -34,7 +39,7 @@ async function ServiceDetails({ params, searchParams }: PageProps<"/book/[servic
       <ul>
         {data.providers.map(p => <li key={p.id}><Link href={`?provider=${p.slug}`}>{p.name}</Link></li>)}
       </ul>
-      {selectedProvider && <BookingCalendar selectedDate={selectedDate} timezone={business.timezone} blackouts={{ startDate: "", endDate: "" }} />}
+      {selectedProvider && <BookingCalendar selectedDate={selectedDate} timezone={business.timezone} blackouts={blackouts} />}
     </>
   )
 }
