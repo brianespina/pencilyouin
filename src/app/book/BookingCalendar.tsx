@@ -2,6 +2,8 @@
 
 import { Calendar } from "@/components/ui/calendar";
 import { DateTime } from "luxon";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 
 export function BookingCalendar({ selectedDate, timezone, blackouts }: {
@@ -18,11 +20,30 @@ export function BookingCalendar({ selectedDate, timezone, blackouts }: {
     ...blackouts.map((b) => ({ from: toDate(b.startDate), to: toDate(b.endDate) })),   // blackout ranges
   ];
 
+  const searchParams = useSearchParams()
+  const router = useRouter()
+
+  const handleSelect = (date: Date | undefined) => {
+    const params = new URLSearchParams(searchParams.toString())
+
+    if (date === undefined) {
+      params.delete("date")
+    } else {
+      const dateIso = DateTime.fromJSDate(date, { zone: timezone }).toISODate()!
+      params.set("date", dateIso)
+    }
+    router.push(`?${params.toString()}`, { scroll: false })
+  }
+
+
   return (
     <Calendar mode="single"
       today={today}
       selected={selectedDate ? toDate(selectedDate) : undefined}
       disabled={disabledDays}
+      onSelect={d => { handleSelect(d) }}
+      timeZone={timezone}
       className="rounded-lg border" />
   )
 }
+

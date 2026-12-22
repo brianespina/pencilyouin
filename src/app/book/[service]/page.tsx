@@ -28,8 +28,8 @@ async function ServiceDetails({ params, searchParams }: PageProps<"/book/[servic
 
   const selectedProvider = data.providers.find(p => p.slug === providerSlug)
   const blackouts = selectedProvider ? await getBlackouts(selectedProvider?.id) : []
-
   const selectedDate = typeof date === "string" ? date : undefined;
+
 
   return (
     <>
@@ -40,6 +40,7 @@ async function ServiceDetails({ params, searchParams }: PageProps<"/book/[servic
         {data.providers.map(p => <li key={p.id}><Link href={`?provider=${p.slug}`}>{p.name}</Link></li>)}
       </ul>
       {selectedProvider && <BookingCalendar selectedDate={selectedDate} timezone={business.timezone} blackouts={blackouts} />}
+      {selectedDate && "slots here"}
     </>
   )
 }
