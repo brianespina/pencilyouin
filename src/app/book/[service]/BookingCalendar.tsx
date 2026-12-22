@@ -33,6 +33,7 @@ export function BookingCalendar({ selectedDate, timezone, blackouts, daysOff }: 
       const dateIso = DateTime.fromJSDate(date, { zone: timezone }).toISODate()!
       params.set("date", dateIso)
     }
+    params.delete("slot")
     router.push(`?${params.toString()}`, { scroll: false })
   }
 
