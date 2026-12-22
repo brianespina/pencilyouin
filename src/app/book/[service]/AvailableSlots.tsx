@@ -1,5 +1,6 @@
 "use client"
 import { toClockTime, toEpoch } from "@/lib/time"
+import { Button } from "@/components/ui/button"
 import { useRouter, useSearchParams } from "next/navigation"
 
 export function AvailableSlots({ slots, timezone }: { slots: Date[], timezone: string }) {
@@ -14,8 +15,8 @@ export function AvailableSlots({ slots, timezone }: { slots: Date[], timezone: s
   if (slots.length === 0) return <p>No slots on the date</p>
 
   return (
-    <ul>
-      {slots.map(slot => <li onClick={() => { handleClick(slot) }} key={toEpoch(slot)}>{toClockTime(slot, timezone)}</li>)}
+    <ul className="flex gap-2 mt-2">
+      {slots.map(slot => <li key={toEpoch(slot)}><Button onClick={() => { handleClick(slot) }} >{toClockTime(slot, timezone)}</Button></li>)}
     </ul>
   )
 }
