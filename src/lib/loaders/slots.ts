@@ -10,21 +10,19 @@ import {
   services,
   weeklyAvailability,
 } from "@/db/schema";
-import { and, gte, eq, lt, gt, ne, getTableColumns } from "drizzle-orm";
-import { z } from "zod";
+import { and, gte, eq, lt, gt, ne } from "drizzle-orm";
 import { dayOfWeek } from "../time";
 import { DateTime } from "luxon";
 import { toInstant } from "../time";
 import { generateSlots } from "../slots";
-
-const dateSchema = z.iso.date();
+import { calendarDateSchema } from "../time";
 
 export async function getAvailableSlots(
   providerId: string,
   servicesId: string,
   date: string,
 ): Promise<Date[]> {
-  const dateIsValid = dateSchema.safeParse(date).success;
+  const dateIsValid = calendarDateSchema.safeParse(date).success;
   if (!dateIsValid) return [];
 
   const [details] = await db

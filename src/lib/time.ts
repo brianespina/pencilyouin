@@ -1,4 +1,7 @@
 import { DateTime } from "luxon";
+import z from "zod";
+
+export const calendarDateSchema = z.iso.date();
 
 export function dayOfWeek(date: string): number {
   return DateTime.fromISO(date).weekday;
